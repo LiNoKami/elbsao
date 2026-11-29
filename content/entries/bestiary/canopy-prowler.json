@@ -22,5 +22,6 @@
         "The client names bite, paw rake and pounce animations. Their names identify moves to watch for. Damage, tells and live spawn areas are still unverified."
       ]
     }
-  ]
+  ],
+  "hologram": "prowler"
 }

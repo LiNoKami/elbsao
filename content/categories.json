@@ -16,6 +16,7 @@
     "intro": "Look up equipment, materials, recipes, and their requirements.",
     "filters": [
       "Weapon",
+      "Armor",
       "Accessory",
       "Material",
       "Consumable"
@@ -41,6 +42,16 @@
       "Survival",
       "Onboarding",
       "Crafting"
+    ]
+  },
+  {
+    "id": "townsfolk",
+    "name": "Townsfolk",
+    "singular": "NPC",
+    "intro": "Look up NPCs, compare gift reactions, and track what changes your relationship.",
+    "filters": [
+      "Innkeeper",
+      "Other NPC"
     ]
   }
 ]

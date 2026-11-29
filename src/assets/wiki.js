@@ -5,7 +5,7 @@
   const message = document.querySelector('#search-message');
   const base = document.documentElement.dataset.wikiRoot;
   const index = window.wikiSearchIndex;
-  const quickEntries = ['bestiary/frenzy-boar/', 'items/boarfang-blade/', 'locations/stachion/', 'guide/death-and-revival/'];
+  const quickEntries = ['bestiary/frenzy-boar/', 'items/boarfang-blade/', 'townsfolk/innkeepers/', 'guide/death-and-revival/'];
   const normalize = value => value.normalize('NFKD').toLowerCase();
   const searchable = index.map(entry => ({
     ...entry, name: normalize(entry.title),

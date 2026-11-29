@@ -25,6 +25,12 @@ content:
         required: true
         options:
           values: [Mob, Boss]
+      - name: hologram
+        label: Hologram illustration
+        type: select
+        options:
+          values: [boar, prowler, scorpion, kobold]
+        description: Choose a matching illustrative model, or leave empty and upload a creature portrait below.
       - &title
         name: title
         label: Title
@@ -104,7 +110,7 @@ content:
         type: select
         required: true
         options:
-          values: [Weapon, Accessory, Material, Consumable]
+          values: [Weapon, Armor, Accessory, Material, Consumable]
       - *title
       - *summary
       - *sections
@@ -166,6 +172,42 @@ content:
       - *title
       - *summary
       - *sections
+      - *facts
+      - *image
+      - *image-alt
+      - *related
+      - *sources
+  - name: townsfolk
+    label: Townsfolk
+    type: collection
+    path: content/entries/townsfolk
+    format: json
+    subfolders: false
+    filename:
+      template: "{primary}.json"
+      field: false
+    view:
+      primary: title
+      fields: [title, type, summary]
+      search: [title, summary]
+    fields:
+      - name: type
+        label: Entry type
+        type: select
+        required: true
+        options:
+          values: [Innkeeper, Other NPC]
+      - *title
+      - *summary
+      - *sections
+      - name: gifts
+        label: Observed gifts
+        type: object
+        list: true
+        fields:
+          - { name: gift, label: Gift, type: string, required: true }
+          - { name: change, label: Relationship point change, type: number }
+          - { name: note, label: Reaction or observation, type: string }
       - *facts
       - *image
       - *image-alt

@@ -2,6 +2,8 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadContent, output, root } from './content.mjs';
 
+import { createMesh, project } from '../src/assets/hologram.mjs';
+
 const { categories, entries } = await loadContent();
 const key = entry => entry.category + '/' + entry.id;
 const entryMap = new Map(entries.map(entry => [key(entry), entry]));
@@ -37,8 +39,12 @@ function articleImagePath(image) {
   return segments.map(encodeURIComponent).join('/');
 }
 
+const gearTypes = ['Weapon', 'Armor', 'Accessory'];
+const equipment = { id: 'equipment', name: 'Equipment', filters: gearTypes, intro: 'Browse weapons, armor, and accessories. Open a piece to check its recipe or associated creature.' };
+const primary = [categoryMap.get('bestiary'), equipment, categoryMap.get('townsfolk')];
+
 function header(base, current) {
-  const links = [{ id: '', name: 'Home' }, ...categories];
+  const links = [{ id: '', name: 'Home' }, ...primary];
   return `<header class="site-header">
   <div class="frame header-inner">
     ${brand(base)}
@@ -59,14 +65,14 @@ function searchDialog() {
   return `<dialog class="search-dialog" id="wiki-search" aria-labelledby="search-heading">
     <div class="search-dialog-inner">
       <div class="dialog-heading"><h2 id="search-heading">Search the wiki</h2><form method="dialog"><button type="submit" class="icon-button" aria-label="Close search">${icon('cross')}</button></form></div>
-      <label class="dialog-search-control" for="search-query">${icon('search')}<span class="visually-hidden">Search mobs, items, locations and guides</span><input id="search-query" type="search" placeholder="Try Frenzy Boar or forging" autocomplete="off" spellcheck="false"></label>
+      <label class="dialog-search-control" for="search-query">${icon('search')}<span class="visually-hidden">Search creatures, equipment, townsfolk and guides</span><input id="search-query" type="search" placeholder="Try Frenzy Boar or forging" autocomplete="off" spellcheck="false"></label>
       <p class="search-message" id="search-message" role="status"></p>
       <ul class="search-results" id="search-results"></ul>
     </div>
   </dialog>`;
 }
 
-function layout({ base, title, description, current, body }) {
+function layout({ base, title, description, current, body, hologram = false }) {
   return `<!doctype html>
 <html lang="en" id="top" data-wiki-root="${base}">
 <head>
@@ -79,6 +85,7 @@ function layout({ base, title, description, current, body }) {
   <link rel="stylesheet" href="${base}assets/wiki.css">
   <script src="${base}assets/search-index.js" defer></script>
   <script src="${base}assets/wiki.js" defer></script>
+  ${hologram ? `<script type="module" src="${base}assets/hologram.mjs"></script>` : ''}
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -108,15 +115,15 @@ function renderHome() {
   ].filter(([path]) => entryMap.has(path));
   const sections = [
     ['bestiary', 'compass', ['bestiary/frenzy-boar', 'bestiary/illfang', 'bestiary/canopy-prowler']],
-    ['items', 'crystal', ['items/boarfang-blade', 'items/tuskbite-ring', 'items/revive-crystal']],
-    ['locations', 'layers', ['locations/stachion', 'locations/lake-talpha', 'locations/stachion-labyrinth']]
+    ['equipment', 'sword', ['items/boarfang-blade', 'items/tuskbite-ring']],
+    ['townsfolk', 'book', ['townsfolk/innkeepers']]
   ];
   return layout({
-    base, current: '', title: 'Aincrad field guide', description: 'A player wiki for Sword Art Offline. Browse mobs, items, locations, and survival guides.',
+    base, current: '', title: 'Aincrad field guide', description: 'A player wiki for Sword Art Offline. Browse the bestiary, equipment, and townsfolk gift notes.',
     body: `<section class="frame hero">
       <div class="hero-copy">
         <h1 class="slash-title">Aincrad<br>Field Guide</h1>
-        <p class="hero-description">Look up creatures, gear, and locations before your next run.</p>
+        <p class="hero-description">Look up a creature, choose your gear, or find a gift for someone in town.</p>
         <button type="button" class="hero-search" data-open-search>${icon('search')}<span>Search the wiki</span><kbd>Ctrl K</kbd></button>
         <a class="hero-browse" href="./bestiary/">Browse the bestiary</a>
       </div>
@@ -137,8 +144,8 @@ function renderHome() {
     </section>` : ''}
     <section class="frame directory" aria-label="Browse the wiki">
       ${sections.map(([id, symbol, paths]) => {
-        const category = categoryMap.get(id);
-        const active = [...new Set([...paths.filter(path => entryMap.has(path)), ...entries.filter(entry => entry.category === id).map(key)])].slice(0, 3);
+        const category = primary.find(category => category.id === id);
+        const active = [...new Set([...paths.filter(path => entryMap.has(path)), ...catalogueEntries(category).map(key)])].slice(0, 3);
         return `<div class="directory-column"><h2>${icon(symbol)}${anchor(base,id,category.name)}</h2>${compactList(active,base)}</div>`;
       }).join('')}
     </section>`
@@ -150,14 +157,21 @@ function breadcrumbs(base, category, insideEntry = false) {
   return `<nav class="breadcrumbs" aria-label="Breadcrumb">${anchor(base, '', 'Home')}<span aria-hidden="true">/</span>${trail}</nav>`;
 }
 
+function catalogueEntries(category) {
+  return entries.filter(entry => category.id === 'equipment'
+    ? entry.category === 'items' && gearTypes.includes(entry.type)
+    : entry.category === category.id);
+}
+
 function renderCategory(category) {
   const base = '../';
-  const catalogue = entries.filter(entry => entry.category === category.id);
+  const catalogue = catalogueEntries(category);
+  const source = category.id === 'equipment' ? 'items' : category.id;
   return layout({
     base, title: category.name, current: category.id, description: category.intro,
     body: `<div class="frame page-shell">
       ${breadcrumbs(base, category)}
-      <div class="listing-heading"><h1 class="slash-title">${escape(category.name)}</h1><p>${escape(category.intro)}</p><a class="editor-link" href="${collectionEditor(category.id)}/new">New entry</a></div>
+      <div class="listing-heading"><h1 class="slash-title">${escape(category.name)}</h1><p>${escape(category.intro)}</p><a class="editor-link" href="${collectionEditor(source)}/new">${category.id === 'bestiary' ? 'Add mob' : category.id === 'townsfolk' ? 'Add NPC' : 'New entry'}</a></div>
       <section class="catalogue" aria-label="${escape(category.name)} catalogue">
         ${sectionTitle('All ' + (category.id === 'bestiary' ? 'creatures' : category.name.toLowerCase() + (category.id === 'guide' ? 's' : '')))}
         <div class="filter-bar" hidden data-filter-bar><div class="filter-options" aria-label="Filter entries">
@@ -179,31 +193,57 @@ function renderSection(section) {
   </section>`;
 }
 
+function hologramViewer(entry, base) {
+  if (!entry.hologram) {
+    if (!entry.image) return '<p class="model-note">Creature illustration pending.</p>';
+    return `<figure class="holo-plate portrait"><img src="${base}${articleImagePath(entry.image)}" alt="${escape(entry.imageAlt || entry.title)}"><figcaption>Creature portrait</figcaption></figure>`;
+  }
+  return `<figure class="holo-plate" id="hologram" data-hologram="${escape(entry.hologram)}">
+    <svg viewBox="0 0 400 250" role="img" aria-label="Illustrated hologram of ${escape(entry.title)}">
+      <g class="platform"><ellipse cx="200" cy="204" rx="136" ry="24"/><ellipse cx="200" cy="204" rx="120" ry="20"/></g>
+      <g data-surface stroke="#86deed" stroke-opacity=".63" stroke-width=".58" stroke-linejoin="round">${project(createMesh(entry.hologram),32)}</g>
+    </svg>
+    <figcaption>Illustrated hologram</figcaption>
+    <label hidden>Rotate model <input type="range" min="-180" max="180" value="32" aria-label="Model rotation in degrees"></label>
+  </figure>`;
+}
+
+function giftTable(gifts) {
+  if (!gifts?.length) return '';
+  return `<section class="article-section" id="gift-log">${sectionTitle('Gift log')}
+    <table class="materials gifts"><thead><tr><th scope="col">Gift</th><th scope="col">Points</th><th scope="col">Observation</th></tr></thead><tbody>
+    ${gifts.map(({gift, change, note}) => `<tr><th scope="row">${escape(gift)}</th><td>${Number.isFinite(change) ? (change > 0 ? '+' : '') + change : 'Unknown'}</td><td>${escape(note || '')}</td></tr>`).join('')}
+    </tbody></table></section>`;
+}
+
 function renderEntry(entry) {
-  const category = categoryMap.get(entry.category);
+  const category = entry.category === 'items' && gearTypes.includes(entry.type) ? equipment : categoryMap.get(entry.category);
   const base = '../../';
-  const links = [...(entry.facts?.length ? ['Overview'] : []), ...entry.sections.map(section => section.title)];
+  const links = [...(entry.facts?.length ? ['Overview'] : []), ...(entry.gifts?.length ? ['Gift log'] : []), ...entry.sections.map(section => section.title)];
   const related = entry.related || [];
   return layout({
-    base, current: category.id, title: entry.title, description: entry.summary,
+    base, hologram: Boolean(entry.hologram), current: category.id, title: entry.title, description: entry.summary,
     body: `<div class="frame page-shell article-shell">
       ${breadcrumbs(base, category, true)}
-      <div class="article-grid">
+      <div class="article-grid${entry.category === 'bestiary' ? ' specimen-grid' : ''}">
         <article>
           <p class="article-kind">${escape(entry.type)}</p>
           <h1 class="slash-title">${escape(entry.title)}</h1>
           <p class="article-deck">${escape(entry.summary)}</p>
           <a class="editor-link" href="${entryEditor(entry)}">Edit this page</a>
+          ${entry.hologram ? '<a class="editor-link" href="#hologram">View hologram</a>' : ''}
           <nav class="article-nav" aria-label="On this page">${links.map((title,i) => `<a href="#${slug(title)}"${i === 0 ? ' aria-current="location"' : ''}>${escape(title)}</a>`).join('')}</nav>
           ${entry.facts?.length ? `<div id="overview" class="overview"><dl class="fact-table">${entry.facts.map(({ label, value }) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl></div>` : ''}
+          ${giftTable(entry.gifts)}
           ${entry.sections.map(renderSection).join('')}
           ${related.length ? `<section class="article-section">${sectionTitle('Related entries')}${compactList(related, base)}</section>` : ''}
           ${anchor(base, category.id, 'Back to ' + category.name.toLowerCase(), 'text-link back-link')}
         </article>
-        <aside class="article-aside" aria-label="More from ${escape(category.name)}">
-          ${entry.image ? `<img class="article-image" src="${base}${articleImagePath(entry.image)}" alt="${escape(entry.imageAlt || '')}" loading="lazy">` : ''}
-          <h2>More in ${escape(category.name)}</h2>${compactList(entries.filter(item => item.category === entry.category && item.id !== entry.id).slice(0,3).map(key),base)}
-        </aside>
+        ${entry.category === 'bestiary' || entry.image || catalogueEntries(category).length > 1 ? `<aside class="article-aside" aria-label="More from ${escape(category.name)}">
+          ${entry.category === 'bestiary' ? hologramViewer(entry,base) : ''}
+          ${entry.image && (entry.category !== 'bestiary' || entry.hologram) ? `<img class="article-image" src="${base}${articleImagePath(entry.image)}" alt="${escape(entry.imageAlt || '')}" loading="lazy">` : ''}
+          ${catalogueEntries(category).length > 1 ? `<h2>More in ${escape(category.name)}</h2>${compactList(catalogueEntries(category).filter(item => item.id !== entry.id).slice(0,3).map(key),base)}` : ''}
+        </aside>` : ''}
       </div>
     </div>`
   });
@@ -232,11 +272,11 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(resolve(root,'src/assets'), resolve(output,'assets'), { recursive: true });
 await write('', renderHome());
-for (const category of categories) await write(category.id, renderCategory(category));
+for (const category of [...categories, equipment]) await write(category.id, renderCategory(category));
 for (const entry of entries) await write(key(entry), renderEntry(entry));
-const searchRecords = entries.map(({ title, summary, category, type, id, sections }) => ({
+const searchRecords = entries.map(({ title, summary, category, type, id, sections, gifts = [] }) => ({
   title, summary, category: categoryMap.get(category).name, type, path: category + '/' + id + '/',
-  keywords: sections.flatMap(section => [section.title, ...(section.paragraphs || []), ...(section.bullets || []), ...(section.materials || []).flat()]).join(' ')
+  keywords: [...gifts.flatMap(gift => [gift.gift, gift.note]), ...sections.flatMap(section => [section.title, ...(section.paragraphs || []), ...(section.bullets || []), ...(section.materials || []).map(item => item.material)])].join(' ')
 }));
 await writeFile(resolve(output, 'assets/search-index.js'), 'window.wikiSearchIndex = ' + JSON.stringify(searchRecords) + ';\n');
 await writeFile(resolve(output, '.nojekyll'), '');
@@ -244,4 +284,4 @@ await writeFile(resolve(output, '404.html'), layout({
   base: '/elbsao/', current: null, title: 'Page missing', description: 'This page could not be found.',
   body: '<div class="frame page-shell"><h1 class="slash-title">Page missing</h1><p>That page may have moved.</p><a class="text-link" href="/elbsao/">Return to the field guide</a></div>'
 }));
-console.log('Built ' + (entries.length + categories.length + 2) + ' pages into dist/.');
+console.log('Built ' + (entries.length + categories.length + 3) + ' pages into dist/.');

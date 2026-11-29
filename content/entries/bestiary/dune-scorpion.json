@@ -22,5 +22,6 @@
         "The client contains a Dune Scorpion animation definition. Its live spawn area, attack timing and drops still need confirmation."
       ]
     }
-  ]
+  ],
+  "hologram": "scorpion"
 }
