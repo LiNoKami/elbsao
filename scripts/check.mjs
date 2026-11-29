@@ -8,7 +8,7 @@ const base = '/elbsao/';
 const origin = 'https://wiki.invalid';
 const editor = 'https://app.pagescms.org/LiNoKami/elbsao/main/collection/';
 const { categories, entries } = await loadContent();
-const paths = ['', '404.html', ...categories.map(({id}) => id + '/'), ...entries.map(({category,id}) => category + '/' + id + '/')];
+const paths = ['', '404.html', 'equipment/', ...categories.map(({id}) => id + '/'), ...entries.map(({category,id}) => category + '/' + id + '/')];
 const docs = new Map();
 
 for (const path of paths) {
@@ -43,6 +43,16 @@ for (const { id, category } of entries) {
   const path = category + '/' + id;
   const editUrl = editor + category + '/edit/' + encodeURIComponent('content/entries/' + path + '.json');
   assert.ok(docs.get(base + path + '/').includes(editUrl), 'Incorrect editor link for ' + path);
+}
+const gearPage = docs.get(base + 'equipment/');
+for (const entry of entries.filter(item => item.category === 'items')) {
+  assert.equal(gearPage.includes('href="../items/' + entry.id + '/"'), ['Weapon', 'Accessory', 'Armor'].includes(entry.type));
+}
+for (const entry of entries.filter(item => item.hologram)) {
+  const html = docs.get(base + entry.category + '/' + entry.id + '/');
+  assert.ok(html.includes('data-hologram="' + entry.hologram + '"'));
+  assert.match(html, /<polygon points="/);
+  assert.doesNotMatch(html, /NaN/);
 }
 await access(resolve(output,'.nojekyll'));
 console.log('Verified ' + docs.size + ' pages, internal links, anchors, editor links, and ' + entries.length + ' search entries.');

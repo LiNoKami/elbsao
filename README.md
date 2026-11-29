@@ -1,6 +1,6 @@
 # Sword Art Offline Wiki
 
-A small static player wiki with four linked directories, quick search, and survival guides. Local research for the first entries came from the installed 0.3.6 client. Pages indicate where beta-server behavior still needs confirmation.
+A small static player wiki with a bestiary, equipment catalogue, townsfolk gift notes, quick search, and survival guides. Local research for the first entries came from the installed 0.3.6 client. Pages indicate where beta-server behavior still needs confirmation.
 
 ## Run locally
 
@@ -20,6 +20,8 @@ Open an article and choose **Edit this page**. To create one, use **New entry** 
 - Use the Wiki images library for article images. Uploaded files go into src/assets/wiki/. Add a short description for screen-reader users when the image conveys information.
 - .pages.yml defines editor fields. content/categories.json defines website directories and filters. If you add an entry type, update both.
 - src/assets/ holds styles and browser behavior. The build renders static pages and the search index into dist/.
+
+For a creature, choose **Add mob** in the bestiary. Select a matching illustrative hologram preset or upload an original portrait. Additional 3D mesh presets can be added in src/assets/hologram.mjs and the bestiary editor options. Equipment lists Weapon, Armor, and Accessory entries from Items. On a townsfolk entry, add observations under **Observed gifts** and leave the point change blank if it is unknown.
 
 Source notes live in the public repository. Read AGENTS.md for contribution and handoff guidance. The build checks types and relationships, and the check script verifies internal links, anchors, and editor links.
 

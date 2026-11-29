@@ -215,3 +215,20 @@ kbd { margin-left: auto; padding: .07rem .35rem; font: .74rem/1.4 var(--body-fon
   .article-nav { gap: 0 .85rem; }
   .article-nav a { white-space: normal; }
 }
+
+.specimen-grid { grid-template-columns: minmax(0,1.15fr) minmax(280px,.85fr); }
+.specimen-grid .article-aside { background: transparent; border: 0; padding: 0; }
+.holo-plate { overflow: hidden; margin-bottom: 1.5rem; border: 1px solid #376271; border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 73%,#1c4055 0%,transparent 66%), repeating-linear-gradient(0deg,transparent 0 3px,#91dfea08 3px 4px), #0a1825; }
+.holo-plate svg, .holo-plate img { display: block; width: 100%; height: auto; }
+.holo-plate .platform { fill: #3dcde40a; stroke: #64daee; stroke-width: 1; }
+.holo-plate figcaption { text-align: center; color: var(--muted); font-size: .875rem; padding: .2rem .75rem .7rem; }
+.holo-plate label { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: .7rem; border-top: 1px solid var(--line); }
+.holo-plate input { width: min(42%, 12rem); accent-color: var(--cyan); }
+.model-note { color: var(--muted); margin-bottom: 1rem; }
+.gifts td:nth-child(2) { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+@media (max-width: 760px) {
+  .specimen-grid { display: flex; flex-direction: column; }
+  .specimen-grid article, .specimen-grid .article-aside { width: 100%; }
+  .gifts { font-size: .92rem; overflow-wrap: anywhere; }
+}
