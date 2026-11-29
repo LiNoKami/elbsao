@@ -1,7 +1,7 @@
 {
   "title": "Innkeepers",
   "type": "Innkeeper",
-  "summary": "Food gave the largest relationship increase observed so far. Individual food preferences are still unknown.",
+  "summary": "An unnamed innkeeper gave +6 relationship points for food. The individual recipients of the other gifts were not recorded.",
   "gifts": [
     {
       "gift": "Food (specific dish unrecorded)",
@@ -34,7 +34,7 @@
     {
       "title": "Testing preferences",
       "paragraphs": [
-        "For the next gift, record the innkeeper’s name, the exact item, the reaction and the relationship change. This will help distinguish a favorite dish from a food that any innkeeper accepts."
+        "When testing a gift, record the innkeeper’s name, the exact item, the reaction, and the point change. Check that person’s NPC tab for a listed preference."
       ]
     }
   ]
