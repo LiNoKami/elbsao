@@ -1,0 +1,26 @@
+{
+  "title": "Lena",
+  "type": "Other NPC",
+  "summary": "Lena’s NPC tab lists food as a preference. She loved one food gift and awarded +12 relationship points.",
+  "facts": [
+    {
+      "label": "Listed preference",
+      "value": "Food"
+    }
+  ],
+  "gifts": [
+    {
+      "gift": "Food (dish unrecorded)",
+      "change": 12,
+      "note": "Lena loved the gift."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Checking her preference",
+      "paragraphs": [
+        "After the gift, Lena’s NPC tab showed that she likes food. The +12 gain was observed once. Whether other dishes give Lena the same gain is still unknown."
+      ]
+    }
+  ]
+}

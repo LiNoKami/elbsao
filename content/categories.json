@@ -48,7 +48,7 @@
     "id": "townsfolk",
     "name": "Townsfolk",
     "singular": "NPC",
-    "intro": "Look up NPCs, compare gift reactions, and track what changes your relationship.",
+    "intro": "Look up a townsperson to see the preferences listed in their NPC tab and the relationship points observed for each gift.",
     "filters": [
       "Innkeeper",
       "Other NPC"
