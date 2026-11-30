@@ -1,3 +1,4 @@
+import { monumentBody } from './monument.mjs';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { loadContent, output, root } from './content.mjs';
@@ -44,7 +45,7 @@ const equipment = { id: 'equipment', name: 'Equipment', filters: gearTypes, intr
 const primary = [categoryMap.get('bestiary'), equipment, categoryMap.get('townsfolk')];
 
 function header(base, current) {
-  const links = [{ id: '', name: 'Home' }, ...primary];
+  const links = [{ id: '', name: 'Home' }, ...primary, { id: 'monument', name: 'Monument' }];
   return `<header class="site-header">
   <div class="frame header-inner">
     ${brand(base)}
@@ -61,13 +62,13 @@ function footer(base) {
   </div></footer>`;
 }
 
-function searchDialog() {
+function searchDialog(base) {
   return `<dialog class="search-dialog" id="wiki-search" aria-labelledby="search-heading">
     <div class="search-dialog-inner">
       <div class="dialog-heading"><h2 id="search-heading">Search the wiki</h2><form method="dialog"><button type="submit" class="icon-button" aria-label="Close search">${icon('cross')}</button></form></div>
       <label class="dialog-search-control" for="search-query">${icon('search')}<span class="visually-hidden">Search creatures, equipment, townsfolk and guides</span><input id="search-query" type="search" placeholder="Try Frenzy Boar or forging" autocomplete="off" spellcheck="false"></label>
       <p class="search-message" id="search-message" role="status"></p>
-      <ul class="search-results" id="search-results"></ul>
+      <ul class="search-results" id="search-results"></ul><a id="search-players" href="${base}monument/">Search player names on the Monument</a>
     </div>
   </dialog>`;
 }
@@ -92,7 +93,7 @@ function layout({ base, title, description, current, body, hologram = false }) {
   ${header(base, current)}
   <main id="content">${body}</main>
   ${footer(base)}
-  ${searchDialog()}
+  ${searchDialog(base)}
 </body>
 </html>
 `;
@@ -272,6 +273,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(resolve(root,'src/assets'), resolve(output,'assets'), { recursive: true });
 await write('', renderHome());
+await write('monument', layout({ base: '../', title: 'Monument of Life', current: 'monument', description: 'Search the recorded dead players by name.', body: await monumentBody(escape) }));
 for (const category of [...categories, equipment]) await write(category.id, renderCategory(category));
 for (const entry of entries) await write(key(entry), renderEntry(entry));
 const searchRecords = entries.map(({ title, summary, category, type, id, sections, gifts = [] }) => ({

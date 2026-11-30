@@ -14,6 +14,7 @@
 
   function showResults() {
     const query = normalize(input.value.trim());
+    document.querySelector('#search-players').href = base + 'monument/?q=' + encodeURIComponent(input.value.trim());
     const terms = query.split(/\s+/);
     const matches = query ? searchable
       .filter(entry => terms.every(term => entry.all.includes(term)))
