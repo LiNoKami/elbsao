@@ -8,7 +8,7 @@ const base = '/elbsao/';
 const origin = 'https://wiki.invalid';
 const editor = 'https://app.pagescms.org/LiNoKami/elbsao/main/collection/';
 const { categories, entries } = await loadContent();
-const paths = ['', '404.html', 'equipment/', ...categories.map(({id}) => id + '/'), ...entries.map(({category,id}) => category + '/' + id + '/')];
+const paths = ['', '404.html', 'equipment/', 'monument/', ...categories.map(({id}) => id + '/'), ...entries.map(({category,id}) => category + '/' + id + '/')];
 const docs = new Map();
 
 for (const path of paths) {

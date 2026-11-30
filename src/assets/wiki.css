@@ -232,3 +232,20 @@ kbd { margin-left: auto; padding: .07rem .35rem; font: .74rem/1.4 var(--body-fon
   .specimen-grid article, .specimen-grid .article-aside { width: 100%; }
   .gifts { font-size: .92rem; overflow-wrap: anywhere; }
 }
+.monument label { display:block; margin-top:1.5rem; font-weight:650; }
+.monument input { width:min(100%,38rem); margin:.4rem 0; padding:.7rem .9rem; border:1px solid var(--line); border-radius:4px; background:var(--deep); color:var(--ink); }
+#player-count { color:var(--muted); margin:.5rem 0 1rem; }
+.roster-scroll { overflow-x:auto; }
+.monument table { border-collapse:collapse; width:100%; }
+.monument th,.monument td { text-align:left; padding:.55rem .7rem; border-bottom:1px solid var(--line); }
+.monument thead { color:var(--muted); background:var(--surface); }
+.monument tbody th { font-weight:550; }
+.monument td { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.roster-pager { display:flex; align-items:center; gap:1rem; margin:1rem 0; }
+.monument button { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:.4rem .8rem; }
+.monument button:disabled { opacity:.45; }
+#board-entry { width:min(95vw,48rem); color:var(--ink); background:var(--deep); border:1px solid var(--line); padding:1rem; }
+#board-entry::backdrop {background:#050b14ce;}
+#board-entry svg { display:block; width:100%; height:auto; margin:1rem 0; overflow:hidden; }
+#search-players { display:inline-block; margin-top:.9rem; }
+@media(max-width:500px) { .monument th,.monument td { padding:.5rem .25rem; font-size:.87rem; } .header-inner nav { flex-wrap:wrap; } }
